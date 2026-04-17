@@ -1,0 +1,94 @@
+
+
+import java.util.*;
+import java.io.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter pw = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));
+
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int N = Integer.parseInt(st.nextToken());
+        int M = Integer.parseInt(st.nextToken());
+        int S = Integer.parseInt(st.nextToken());
+        int D = Integer.parseInt(st.nextToken());
+
+        List<Integer>[] adj = new List[N + 1];
+        for (int i = 0; i <= N; i++) {
+            adj[i] = new ArrayList<Integer>();
+        }
+
+        int[] u = new int[M];
+        int[] v = new int[M];
+
+        st = new StringTokenizer(br.readLine());
+        for (int i = 0; i < M; i++) {
+            u[i] = Integer.parseInt(st.nextToken());
+        }
+
+        st = new StringTokenizer(br.readLine());
+        for (int i = 0; i < M; i++) {
+            v[i] = Integer.parseInt(st.nextToken());
+        }
+
+        for (int i = 0; i < M; i++) {
+            adj[u[i]].add(v[i]);
+            adj[v[i]].add(u[i]);
+        }
+
+        for (int i = 1; i <= N; i++) {
+            Collections.sort(adj[i]);
+        }
+
+        int[] dist = new int[N + 1];
+        Arrays.fill(dist, -1);
+
+        int[] queue = new int[N + 1];
+        int front = 0, back = 0;
+
+        dist[D] = 0;
+        queue[back] = D;
+        back++;
+
+        while (front < back) {
+            int node = queue[front];
+            front++;
+
+            for (int i = 0; i < adj[node].size(); i++) {
+                int neighbor = adj[node].get(i);
+                if (dist[neighbor] == -1) {
+                    dist[neighbor] = dist[node] + 1;
+                    queue[back] = neighbor;
+                    back++;
+                }
+            }
+        }
+
+        if (dist[S] == -1) {
+            pw.println(-1);
+        } else {
+            pw.println(dist[S]);
+
+            StringBuilder sb = new StringBuilder();
+            int cur = S;
+
+            while (cur != D) {
+                sb.append(cur).append(" ");
+                for (int i = 0; i < adj[cur].size(); i++) {
+                    int neighbor = adj[cur].get(i);
+                    if (dist[neighbor] == dist[cur] - 1) {
+                        cur = neighbor;
+                        break;
+                    }
+                }
+            }
+            sb.append(D);
+            pw.println(sb);
+        }
+
+        pw.flush();
+        pw.close();
+    }
+}

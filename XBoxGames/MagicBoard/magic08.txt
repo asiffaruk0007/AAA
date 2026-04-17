@@ -1,0 +1,70 @@
+
+
+import java.io.*;
+import java.util.*;
+
+public class Solution {
+
+    private static char[][] grid;
+    private static boolean[][] visited;
+    private static int rows, cols;
+    private static int[] dr = {0, 0, 1, -1};
+    private static int[] dc = {1, -1, 0, 0};
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        rows = Integer.parseInt(st.nextToken());
+        cols = Integer.parseInt(st.nextToken());
+
+        grid = new char[rows][cols];
+        visited = new boolean[rows][cols];
+
+        for (int i = 0; i < rows; i++) {
+            grid[i] = br.readLine().toCharArray();
+        }
+
+        int maxDiamonds = 0;
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (!visited[i][j] && grid[i][j] != '#') {
+                    int count = bfs(i, j);
+                    maxDiamonds = Math.max(maxDiamonds, count);
+                }
+            }
+        }
+
+        System.out.println(maxDiamonds);
+        br.close();
+    }
+
+    private static int bfs(int startR, int startC) {
+        Queue<int[]> queue = new ArrayDeque<>();
+        queue.add(new int[]{startR, startC});
+        visited[startR][startC] = true;
+        int diamonds = 0;
+
+        while (!queue.isEmpty()) {
+            int[] cell = queue.poll();
+            int r = cell[0];
+            int c = cell[1];
+
+            if (grid[r][c] == 'D') {
+                diamonds++;
+            }
+
+            for (int d = 0; d < 4; d++) {
+                int nr = r + dr[d];
+                int nc = c + dc[d];
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited[nr][nc] && grid[nr][nc] != '#') {
+                    visited[nr][nc] = true;
+                    queue.add(new int[]{nr, nc});
+                }
+            }
+        }
+
+        return diamonds;
+    }
+}

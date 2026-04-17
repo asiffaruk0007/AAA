@@ -1,0 +1,110 @@
+
+
+import java.util.*;
+import java.io.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter pw = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));
+
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int N = Integer.parseInt(st.nextToken());
+        int M = Integer.parseInt(st.nextToken());
+        int S = Integer.parseInt(st.nextToken());
+        int D = Integer.parseInt(st.nextToken());
+        int K = Integer.parseInt(st.nextToken());
+
+        List<Integer>[] adj = new List[N + 1];
+        for (int i = 0; i <= N; i++) {
+            adj[i] = new ArrayList<Integer>();
+        }
+
+        for (int i = 0; i < M; i++) {
+            st = new StringTokenizer(br.readLine());
+            int u = Integer.parseInt(st.nextToken());
+            int v = Integer.parseInt(st.nextToken());
+            adj[u].add(v);
+        }
+
+
+        int[] parent1 = new int[N + 1];
+        Arrays.fill(parent1, -2);
+        int[] queue1 = new int[N + 1];
+        int front = 0, back = 0;
+        parent1[S] = -1;
+        queue1[back] = S;
+        back++;
+        while (front < back) {
+            int node = queue1[front];
+            front++;
+            for (int i = 0; i < adj[node].size(); i++) {
+                int neighbor = adj[node].get(i);
+                if (parent1[neighbor] == -2) {
+                    parent1[neighbor] = node;
+                    queue1[back] = neighbor;
+                    back++;
+                }
+            }
+        }
+
+
+        int[] parent2 = new int[N + 1];
+        Arrays.fill(parent2, -2);
+        int[] queue2 = new int[N + 1];
+        front = 0;
+        back = 0;
+        parent2[K] = -1;
+        queue2[back] = K;
+        back++;
+        while (front < back) {
+            int node = queue2[front];
+            front++;
+            for (int i = 0; i < adj[node].size(); i++) {
+                int neighbor = adj[node].get(i);
+                if (parent2[neighbor] == -2) {
+                    parent2[neighbor] = node;
+                    queue2[back] = neighbor;
+                    back++;
+                }
+            }
+        }
+
+        if (parent1[K] == -2 || parent2[D] == -2) {
+            pw.println(-1);
+        } else {
+
+            int[] path1 = new int[N + 1];
+            int len1 = 0;
+            int cur = K;
+            while (cur != -1) {
+                path1[len1] = cur;
+                len1++;
+                cur = parent1[cur];
+            }
+
+            int[] path2 = new int[N + 1];
+            int len2 = 0;
+            cur = D;
+            while (cur != -1) {
+                path2[len2] = cur;
+                len2++;
+                cur = parent2[cur];
+            }
+
+            pw.println((len1 - 1) + (len2 - 1));
+
+            for (int i = len1 - 1; i >= 0; i--) {
+                pw.print(path1[i] + " ");
+            }
+            for (int i = len2 - 2; i >= 0; i--) {
+                pw.print(path2[i] + " ");
+            }
+            pw.println();
+        }
+
+        pw.flush();
+        pw.close();
+    }
+}
